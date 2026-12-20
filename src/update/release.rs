@@ -19,6 +19,8 @@ pub const FILE: &str = "RynthVX-linux-x86_64.run";
 pub const FILE: &str = "RynthVX-macos-arm64.pkg";
 #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
 pub const FILE: &str = "RynthVX-macos-x86_64.pkg";
+#[cfg(target_os = "android")]
+pub const FILE: &str = "RynthVX-android-arm64.apk";
 
 #[derive(Deserialize)]
 struct Release {
