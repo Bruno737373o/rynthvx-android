@@ -49,7 +49,7 @@ jobs:
 
       - name: Compilar rynthvx-synth (headless) e lib rynthvx
         run: |
-          cargo build --release --locked \
+          cargo build --release \
             --target "$TARGET" \
             -p rynthvx \
             --lib --bin rynthvx-synth
