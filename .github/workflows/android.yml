@@ -58,6 +58,13 @@ jobs:
           echo "ANDROID_NDK_ROOT=${{ steps.setup-ndk.outputs.ndk-path }}" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
 
+      - name: Remover [workspace] temporariamente para o cargo-apk
+        run: |
+          python3 -c '
+          t = open("Cargo.toml").read()
+          open("Cargo.toml", "w").write(t.split("\n[workspace]")[0] + "\n")
+          '
+
       - name: Gerar APK ARM64
         run: cargo apk build --release --lib -p rynthvx
 
