@@ -58,6 +58,40 @@ jobs:
           echo "ANDROID_NDK_ROOT=${{ steps.setup-ndk.outputs.ndk-path }}" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
 
+      - name: Gerar ícones Android (mipmap)
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 -c '
+          import glob, os
+          from PIL import Image
+
+          candidates = (
+              glob.glob("assets/**/*icon*.png", recursive=True)
+              + glob.glob("assets/**/*logo*.png", recursive=True)
+              + glob.glob("assets/**/*.png", recursive=True)
+              + glob.glob("**/icon.png", recursive=True)
+          )
+          if not candidates:
+              raise SystemExit("Nenhum PNG encontrado no repositório para o ícone.")
+          src = candidates[0]
+          print("Usando ícone:", src)
+          img = Image.open(src).convert("RGBA")
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in sizes.items():
+              out_dir = os.path.join("android-res", folder)
+              os.makedirs(out_dir, exist_ok=True)
+              img.resize((size, size), Image.Resampling.LANCZOS).save(
+                  os.path.join(out_dir, "ic_launcher.png")
+              )
+          '
+
       - name: Preparar Cargo.toml e keystore de assinatura para o cargo-apk
         run: |
           keytool -genkeypair -v \
