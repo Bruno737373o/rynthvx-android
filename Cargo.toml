@@ -26,7 +26,7 @@ blake3 = {version="=1.8.7", features=["pure"]}
 rustfft = "=6.4.1"
 matrixmultiply = "=0.3.11"
 half = "=2.7.1"
-eframe = { version = "=0.36.2", default-features = false, features = ["default_fonts", "wgpu_no_default_features", "accesskit"] }
+eframe = { version = "=0.36.2", default-features = false, features = ["default_fonts", "wgpu_no_default_features"] }
 egui_extras = { version = "=0.36.2", default-features = false, features = ["svg", "file", "image"] }
 image = { version = "=0.25.10", default-features = false, features = ["png"] }
 wgpu = { version = "=30.0.1", default-features = false, features = ["std", "wgsl"] }
@@ -50,6 +50,9 @@ blowfish = { version = "=0.10.0", features = ["zeroize"] }
 zeroize = { version = "=1.9.1", features = ["alloc"] }
 midly = { version = "=0.5.3", default-features = false, features = ["std", "strict"] }
 trash = "=5.4.0"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = { version = "=0.36.2", default-features = false, features = ["accesskit"] }
 
 [target.'cfg(windows)'.dependencies]
 wgpu = { version = "=30.0.1", default-features = false, features = ["dx12", "vulkan"] }
