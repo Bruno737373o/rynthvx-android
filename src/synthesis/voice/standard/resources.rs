@@ -8,7 +8,7 @@ use std::{
 
 #[cfg(windows)]
 const RENDERER_MAGIC: [u8; 2] = *b"MZ";
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 const RENDERER_MAGIC: [u8; 4] = *b"\x7fELF";
 #[cfg(target_os = "macos")]
 const RENDERER_MAGIC: [u8; 4] = [0xcf, 0xfa, 0xed, 0xfe];
