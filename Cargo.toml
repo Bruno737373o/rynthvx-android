@@ -63,6 +63,7 @@ wgpu = { version = "=30.0.1", default-features = false, features = ["vulkan", "g
 rfd = { version = "=0.17.2", default-features = false, features = ["xdg-portal", "wayland"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "=0.36.2", default-features = false, features = ["android-native-activity"] }
 wgpu = { version = "=30.0.1", default-features = false, features = ["vulkan", "gles"] }
 
 [build-dependencies]
