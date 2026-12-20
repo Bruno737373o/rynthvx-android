@@ -37,6 +37,7 @@ unicode-segmentation = "=1.13.3"
 unicode-normalization = "=0.1.26"
 unicode-script = "=0.5.9"
 smallvec = "=1.16.2"
+rfd = { package = "rfd_android", path = "crates/rfd_android" }
 sha2 = "=0.11.0"
 flate2 = "=1.1.10"
 num-bigint = "=0.5.1"
@@ -50,9 +51,6 @@ zeroize = { version = "=1.9.1", features = ["alloc"] }
 midly = { version = "=0.5.3", default-features = false, features = ["std", "strict"] }
 trash = "=5.4.0"
 
-[target.'cfg(not(target_os = "android"))'.dependencies]
-rfd = { version = "=0.17.2", default-features = false }
-
 [target.'cfg(windows)'.dependencies]
 wgpu = { version = "=30.0.1", default-features = false, features = ["dx12", "vulkan"] }
 
@@ -62,12 +60,10 @@ wgpu = { version = "=30.0.1", default-features = false, features = ["metal"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "=0.36.2", default-features = false, features = ["x11", "wayland"] }
 wgpu = { version = "=30.0.1", default-features = false, features = ["vulkan", "gles"] }
-rfd = { version = "=0.17.2", default-features = false, features = ["xdg-portal", "wayland"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 eframe = { version = "=0.36.2", default-features = false, features = ["android-native-activity"] }
 wgpu = { version = "=30.0.1", default-features = false, features = ["vulkan", "gles"] }
-rfd = { package = "rfd_android", path = "crates/rfd_android" }
 
 [build-dependencies]
 find-msvc-tools = "=0.1.15"
