@@ -1,0 +1,8 @@
+[package]
+name = "arboard_android"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+arboard_real = { package = "arboard", version = "=3.6.1", default-features = false }
