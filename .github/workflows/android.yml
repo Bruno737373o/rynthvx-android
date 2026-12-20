@@ -1,0 +1,66 @@
+name: Build RynthVX Android (ARM64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/android.yml'
+      - 'Cargo.toml'
+      - 'src/**'
+      - 'native/**'
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-24.04
+    env:
+      ANDROID_API: "26"
+      TARGET: "aarch64-linux-android"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Rust 1.99 + target Android ARM64
+        run: |
+          rustup show
+          rustup target add "$TARGET"
+
+      - name: Instalar Android NDK r27c
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r27c
+          add-to-path: false
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: android-arm64
+          cache-on-failure: true
+
+      - name: Configurar CC, AR e Linker do NDK
+        run: |
+          TOOLCHAIN="${{ steps.setup-ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "CC=$TOOLCHAIN/${TARGET}${ANDROID_API}-clang" >> "$GITHUB_ENV"
+          echo "CXX=$TOOLCHAIN/${TARGET}${ANDROID_API}-clang++" >> "$GITHUB_ENV"
+          echo "AR=$TOOLCHAIN/llvm-ar" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLCHAIN/${TARGET}${ANDROID_API}-clang" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_AR=$TOOLCHAIN/llvm-ar" >> "$GITHUB_ENV"
+          echo "NDK_HOME=${{ steps.setup-ndk.outputs.ndk-path }}" >> "$GITHUB_ENV"
+
+      - name: Compilar rynthvx-synth (headless) e lib rynthvx
+        run: |
+          cargo build --release --locked \
+            --target "$TARGET" \
+            -p rynthvx \
+            --lib --bin rynthvx-synth
+
+      - name: Coletar binários ARM64
+        run: |
+          mkdir -p dist/arm64-v8a
+          cp "target/$TARGET/release/rynthvx-synth" dist/arm64-v8a/ || true
+          find "target/$TARGET/release" -name "libr1_llsm2.so" -exec cp {} dist/arm64-v8a/ \; || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rynthvx-android-arm64
+          path: dist/arm64-v8a/
