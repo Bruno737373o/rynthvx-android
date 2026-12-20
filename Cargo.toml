@@ -6,6 +6,22 @@ rust-version = "1.99"
 publish = false
 default-run = "rynthvx"
 
+[lib]
+name = "rynthvx"
+crate-type = ["rlib", "cdylib"]
+
+[package.metadata.android]
+package = "com.akano.rynthvx"
+label = "RynthVX"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 29
+target_sdk_version = 34
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
 [features]
 # Opt-in CPU timing spans; absent from normal editor builds.
 synth-profile = []
@@ -67,6 +83,7 @@ wgpu = { version = "=30.0.1", default-features = false, features = ["vulkan", "g
 [target.'cfg(target_os = "android")'.dependencies]
 eframe = { version = "=0.36.2", default-features = false, features = ["android-native-activity"] }
 wgpu = { version = "=30.0.1", default-features = false, features = ["vulkan", "gles"] }
+winit = { version = "=0.30.13", features = ["android-native-activity"] }
 
 [build-dependencies]
 find-msvc-tools = "=0.1.15"
