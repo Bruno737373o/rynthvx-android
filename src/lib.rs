@@ -73,11 +73,19 @@ fn enable_immersive_mode(android_app: &winit::platform::android::activity::Andro
 fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
     enable_immersive_mode(&android_app);
 
-    if let Some(data_dir) = android_app.internal_data_path() {
-        let _ = std::fs::create_dir_all(&data_dir);
+    let data_dir = android_app
+        .external_data_path()
+        .or_else(|| android_app.internal_data_path());
+
+    if let Some(data_dir) = data_dir {
+        let config_dir = data_dir.join("config");
+        let library_dir = config_dir.join("RynthV").join("Library");
+        for sub in ["Voices", "Phonemes", "Instruments", "Pronunciation Models"] {
+            let _ = std::fs::create_dir_all(library_dir.join(sub));
+        }
         unsafe {
             std::env::set_var("HOME", &data_dir);
-            std::env::set_var("XDG_CONFIG_HOME", data_dir.join("config"));
+            std::env::set_var("XDG_CONFIG_HOME", &config_dir);
         }
     }
     crash_log::install();
