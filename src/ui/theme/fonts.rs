@@ -62,6 +62,20 @@ fn load(fonts: &mut FontDefinitions) -> Result<(), String> {
             }
         }
     }
+    #[cfg(target_os = "android")]
+    for (name, file) in [
+        ("AndroidCJK", "/system/fonts/NotoSansCJK-Regular.ttc"),
+        ("AndroidKR", "/system/fonts/NotoSansKR-Regular.otf"),
+        ("AndroidJP", "/system/fonts/NotoSansJP-Regular.otf"),
+    ] {
+        let path = Path::new(file);
+        if path.is_file() && let Ok(data) = read_font(path, 0) {
+            fonts.font_data.insert(name.into(), data.into());
+            for family in [FontFamily::Proportional, FontFamily::Monospace] {
+                fonts.families.entry(family).or_default().push(name.into());
+            }
+        }
+    }
     Ok(())
 }
 
@@ -95,7 +109,37 @@ fn system_font(bold: bool) -> Result<FontData, String> {
     macos::load(bold)
 }
 
-#[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
+#[cfg(target_os = "android")]
+fn system_font(bold: bool) -> Result<FontData, String> {
+    let candidates: &[&str] = if bold {
+        &[
+            "/system/fonts/Roboto-Bold.ttf",
+            "/system/fonts/Roboto-Medium.ttf",
+            "/system/fonts/Roboto-Regular.ttf",
+            "/system/fonts/NotoSansCJK-Regular.ttc",
+        ]
+    } else {
+        &[
+            "/system/fonts/Roboto-Regular.ttf",
+            "/system/fonts/DroidSans.ttf",
+            "/system/fonts/NotoSansCJK-Regular.ttc",
+        ]
+    };
+    for candidate in candidates {
+        let path = Path::new(candidate);
+        if path.is_file() {
+            return read_font(path, 0);
+        }
+    }
+    Err("Cannot find any Android system UI font in /system/fonts".into())
+}
+
+#[cfg(not(any(
+    target_os = "windows",
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "android"
+)))]
 fn system_font(_bold: bool) -> Result<FontData, String> {
     Err("UI system font loading is supported on Windows, Linux and macOS only".into())
 }
