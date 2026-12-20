@@ -3,3 +3,9 @@ name = "rfd_android"
 version = "0.1.0"
 edition = "2024"
 publish = false
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+rfd_real = { package = "rfd", version = "=0.17.2", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd_real = { package = "rfd", version = "=0.17.2", default-features = false, features = ["xdg-portal", "wayland"] }
