@@ -86,6 +86,29 @@ fn config_root() -> Result<PathBuf, String> {
         .filter(|path| path.is_absolute())
         .map(|home| home.join("Library").join("Application Support"))
         .ok_or_else(|| "HOME is not an absolute path; cannot locate the user configuration directory.".into())
+    #[cfg(target_os = "android")]
+fn config_root() -> Result<PathBuf, String> {
+    if let Some(root) = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+    {
+        return Ok(root);
+    }
+    
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .map(|home| home.join(".config"))
+        .or_else(|| Some(PathBuf::from("/data/local/tmp/rynthvx")))
+        .ok_or_else(|| "Cannot locate Android configuration directory.".into())
+
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos", target_os = "android")))]
+fn config_root() -> Result<PathBuf, String> {
+    Err("User configuration directories are unsupported on this platform.".into())
+}
+
 }
 
 #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
