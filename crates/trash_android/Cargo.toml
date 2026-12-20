@@ -1,0 +1,8 @@
+[package]
+name = "trash_android"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+trash_real = { package = "trash", version = "=5.4.0" }
