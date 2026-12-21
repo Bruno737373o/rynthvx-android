@@ -4,8 +4,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::synthesis::{
-    engine::render,
-    score::PreparedPhrase,
+    engine::synthesize,
+    score::ExplicitScore,
     voice::{PreparedVoice, VoiceInventory},
 };
 
@@ -75,7 +75,7 @@ pub extern "C" fn rvx_load_voice(bank_dir: *const c_char) -> i32 {
     }
 }
 
-/// Renderiza uma frase a partir de JSON (`PreparedPhrase`) e retorna um buffer `f32` PCM.
+/// Renderiza uma frase a partir de JSON (`ExplicitScore`) e retorna um buffer `f32` PCM.
 /// Libere sempre o ponteiro retornado com `rvx_free_buffer(ptr, len)`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rvx_render_phrase_json(
@@ -112,15 +112,31 @@ pub extern "C" fn rvx_render_phrase_json(
         }
     };
 
-    let phrase: PreparedPhrase = match serde_json::from_str(json) {
-        Ok(p) => p,
+    let score: ExplicitScore = match serde_json::from_str(json) {
+        Ok(s) => s,
         Err(e) => {
-            set_error(format!("failed to parse PreparedPhrase JSON: {e}"));
+            set_error(format!("failed to parse ExplicitScore JSON: {e}"));
             return std::ptr::null_mut();
         }
     };
 
-    let result = match render::synthesize(&voice, None, &phrase, |_| Ok(())) {
+    let phone_tree = match voice.phoneme_model() {
+        Ok(t) => t,
+        Err(e) => {
+            set_error(format!("failed to load phoneme model: {e:?}"));
+            return std::ptr::null_mut();
+        }
+    };
+
+    let phrase = match score.prepare(phone_tree, voice.family, "english") {
+        Ok(p) => p,
+        Err(e) => {
+            set_error(format!("failed to prepare phrase: {e:?}"));
+            return std::ptr::null_mut();
+        }
+    };
+
+    let result = match synthesize(&voice, None, &phrase, |_| Ok(())) {
         Ok(r) => r,
         Err(e) => {
             set_error(format!("synthesis failed: {e:?}"));
