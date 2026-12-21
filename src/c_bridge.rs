@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::synthesis::{
     engine::synthesize,
+    install,
     score::ExplicitScore,
     voice::{PreparedVoice, VoiceInventory},
 };
@@ -49,6 +50,30 @@ pub extern "C" fn rvx_last_error() -> *const c_char {
     match cell.lock() {
         Ok(guard) => guard.as_ptr(),
         Err(_) => std::ptr::null(),
+    }
+}
+
+/// Instala um pacote `.sfpk`, `.svpk`, `.dnni` ou pasta usando o instalador nativo do RynthVX.
+/// Retorna 0 em sucesso, -1 em erro (use `rvx_last_error()`).
+#[unsafe(no_mangle)]
+pub extern "C" fn rvx_install_bank(source_path: *const c_char) -> i32 {
+    if source_path.is_null() {
+        set_error("source_path is null");
+        return -1;
+    }
+    let path_str = match unsafe { CStr::from_ptr(source_path) }.to_str() {
+        Ok(s) => s,
+        Err(e) => {
+            set_error(format!("invalid UTF-8 source_path: {e}"));
+            return -1;
+        }
+    };
+    match install::install(Path::new(path_str)) {
+        Ok(_) => 0,
+        Err(err) => {
+            set_error(err);
+            -1
+        }
     }
 }
 
