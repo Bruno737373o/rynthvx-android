@@ -1,6 +1,7 @@
 #[allow(unused_extern_crates)]
 extern crate self as rynthvx;
 
+pub mod c_bridge;
 pub mod agent_bridge;
 pub mod app;
 pub mod audio_analysis;
