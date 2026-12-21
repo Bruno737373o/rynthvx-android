@@ -11,11 +11,13 @@ name = "rynthvx"
 crate-type = ["rlib", "cdylib"]
 
 [package.metadata.android]
-package = "com.bruno.rynthvx"
-label = "RynthVX"
+package = "org.aka.rynthvx"
 build_targets = ["aarch64-linux-android"]
+resources = "android-res"
 
 [package.metadata.android.application]
+label = "RynthVX"
+icon = "@mipmap/ic_launcher"
 theme = "@android:style/Theme.NoTitleBar.Fullscreen"
 
 [package.metadata.android.sdk]
