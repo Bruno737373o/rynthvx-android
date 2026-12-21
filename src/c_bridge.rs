@@ -144,7 +144,7 @@ pub extern "C" fn rvx_render_phrase_json(
         }
     };
 
-    let mut samples: Vec<f32> = result.audio.samples.to_vec();
+    let mut samples: Vec<f32> = result.audio.samples().to_vec();
     let len = samples.len();
     samples.shrink_to_fit();
     let boxed = samples.into_boxed_slice();
