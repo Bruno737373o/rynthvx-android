@@ -10,6 +10,7 @@ on:
       - 'src/**'
       - 'native/**'
       - 'crates/**'
+      - 'assets/branding/app-icon.png'
 
 jobs:
   build-apk:
@@ -62,19 +63,10 @@ jobs:
         run: |
           python3 -m pip install --quiet pillow
           python3 -c '
-          import glob, os
+          import os
           from PIL import Image
 
-          candidates = (
-              glob.glob("assets/**/*icon*.png", recursive=True)
-              + glob.glob("assets/**/*logo*.png", recursive=True)
-              + glob.glob("assets/**/*.png", recursive=True)
-              + glob.glob("**/icon.png", recursive=True)
-          )
-          if not candidates:
-              raise SystemExit("Nenhum PNG encontrado no repositório para o ícone.")
-          src = candidates[0]
-          print("Usando ícone:", src)
+          src = "assets/branding/app-icon.png"
           img = Image.open(src).convert("RGBA")
 
           sizes = {
